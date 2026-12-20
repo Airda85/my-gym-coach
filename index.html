@@ -28,21 +28,57 @@ const $=id=>document.getElementById(id);const save=()=>localStorage.setItem(key,
 function dayKey(d){return 'd'+d}
 function setData(d,i,s){let k=dayKey(d)+'-'+i+'-'+s;if(!saved[k])saved[k]={done:false,weight:'',reps:''};return saved[k]}
 function counts(d){let n=0,total=plan[d].items.length*3;plan[d].items.forEach((x,i)=>{for(let s=0;s<3;s++)if(setData(d,i,s).done)n++});return[n,total]}
-function dayOneDiagram(i){
+function exercisePhoto(day,i){
 const photos=[
-["Girl doing chest press machine exercise.jpg","Chest press machine demonstration","https://commons.wikimedia.org/wiki/File:Girl_doing_chest_press_machine_exercise.jpg"],
-["Inclined bench press.jpg","Incline bench press demonstration","https://commons.wikimedia.org/wiki/File:Inclined_bench_press.jpg"],
-["Dumbbell-lateral-raises-1.png","Dumbbell lateral raise demonstration","https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-1.png"],
-["Pec deck Fly.jpg","Pec-deck chest fly demonstration","https://commons.wikimedia.org/wiki/File:Pec_deck_Fly.jpg"],
-["USMC-090211-M-0474R-002.jpg","Cable triceps exercise demonstration","https://commons.wikimedia.org/wiki/File:USMC-090211-M-0474R-002.jpg"],
-["Resistance training develops functional strength (9834695).jpg","Overhead triceps extension demonstration","https://commons.wikimedia.org/wiki/File:Resistance_training_develops_functional_strength_(9834695).jpg"]
+[
+["Girl doing chest press machine exercise.jpg","Chest press machine demonstration"],
+["Inclined bench press.jpg","Incline bench press demonstration"],
+["Dumbbell-lateral-raises-1.png","Dumbbell lateral raise demonstration"],
+["Pec deck Fly.jpg","Pec-deck chest fly demonstration"],
+["USMC-090211-M-0474R-002.jpg","Cable triceps pushdown demonstration"],
+["Resistance training develops functional strength (9834695).jpg","Overhead triceps extension demonstration"]
+],
+[
+["Woman using a seated cable row machine at the gym.jpg","Seated cable row demonstration"],
+["Girl doing lat pulldown exercise.jpg","Lat pulldown demonstration"],
+["Attractive beautiful girl working on cross machine in the gym, back view closeup.jpg","Cable pullover demonstration"],
+["Attractive beautiful girl working on cross machine in the gym.jpg","Cable face pull / rear-shoulder cable demonstration"],
+["Girl doing double dumbbell bicep curl.jpg","Dumbbell biceps curl demonstration"],
+["Girl doing double dumbbell bicep curl.jpg","Hammer curl demonstration"]
+],
+[
+["Woman doing squat workout in gym with barbell.jpg","Barbell squat demonstration"],
+["Romanian-deadlift-1.png","Romanian deadlift demonstration"],
+["Young man using a leg press machine at the gym.jpg","Leg press machine demonstration"],
+["Leg-extensions-1-672x1024.png","Leg extension demonstration"],
+["Seated-leg-curl-1.png","Seated leg curl demonstration"],
+["Standing-leg-curl-1.png","Standing calf raise demonstration"]
+],
+[
+["Girl doing chest press machine exercise.jpg","Chest press machine demonstration"],
+["Inclined bench press.jpg","Incline press demonstration"],
+["Pec deck Fly.jpg","Chest fly demonstration"],
+["Woman using a seated cable row machine at the gym.jpg","Wide-grip seated row demonstration"],
+["Woman using a seated cable row machine at the gym.jpg","Single-arm cable row demonstration"],
+["Girl doing lat pulldown exercise.jpg","Lat pulldown demonstration"]
+],
+[
+["Girl doing dumbbell shoulder press.jpg","Dumbbell shoulder press demonstration"],
+["Dumbbell-lateral-raises-1.png","Dumbbell lateral raise demonstration"],
+["Attractive beautiful girl working on cross machine in the gym, back view closeup.jpg","Rear-shoulder fly demonstration"],
+["Girl doing double dumbbell bicep curl.jpg","Biceps curl demonstration"],
+["Girl doing double dumbbell bicep curl.jpg","Incline dumbbell curl demonstration"],
+["USMC-090211-M-0474R-002.jpg","Cable triceps pushdown demonstration"],
+["Resistance training develops functional strength (9834695).jpg","Overhead triceps extension demonstration"]
+]
 ];
-const p=photos[i]||photos[0];
+const p=(photos[day]||photos[0])[i]||(photos[day]||photos[0])[0];
 const src="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(p[0])+"?width=1000";
-return '<div class="photo-guide"><img src="'+src+'" alt="'+p[1]+'" loading="lazy"><div class="photo-caption">'+p[1]+' · <a href="'+p[2]+'" target="_blank" rel="noopener">Image source</a></div></div>';
+const page="https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(p[0]).replace(/%20/g,"_");
+return '<div class="photo-guide"><img src="'+src+'" alt="'+p[1]+'" loading="lazy"><div class="photo-caption">'+p[1]+' · <a href="'+page+'" target="_blank" rel="noopener">Image source</a></div></div>';
 }
 function render(){ $('days').innerHTML=plan.map((p,i)=>{let [n,t]=counts(i);return '<button class="day '+(i===active?'active ':'')+(n===t?'done':'')+'" data-day="'+i+'"><b>0'+(i+1)+'</b>'+['PUSH','PULL','LEGS','CHEST+BACK','ARMS'][i]+'</button>'}).join('');document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{active=+b.dataset.day;render()});let p=plan[active], [n,total]=counts(active);$('dayLabel').textContent='DAY 0'+(active+1);$('dayTitle').textContent=p.name;$('dayFocus').textContent=p.focus;$('dayProgress').style.width=(n/total*100)+'%';$('progressText').textContent=n+' of '+total+' sets completed';$('streak').textContent=Math.round(n/total*100)+'%';$('totalSets').textContent=plan.reduce((a,_,d)=>a+counts(d)[0],0);$('weekDone').textContent=plan.filter((_,d)=>counts(d)[0]===counts(d)[1]).length+'/5';
-$('exerciseList').innerHTML=p.items.map((x,i)=>{let sets=[0,1,2].map(s=>{let v=setData(active,i,s);return '<div class="set"><label><input type="checkbox" data-i="'+i+'" data-s="'+s+'" '+(v.done?'checked':'')+'> SET '+(s+1)+'</label><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="kg" aria-label="Weight kg" data-w="'+i+'-'+s+'" value="'+esc(v.weight)+'"><small>weight (kg)</small><input type="number" inputmode="numeric" min="0" placeholder="reps" aria-label="Reps" data-r="'+i+'-'+s+'" value="'+esc(v.reps)+'"><small>reps</small></div>'}).join('');return '<article class="exercise"><div class="exhead"><div class="num">'+String(i+1).padStart(2,'0')+'</div><div class="exmain"><h3>'+x[0]+'</h3><small>'+x[2]+'</small></div><div class="target">'+x[1]+'</div></div><div class="details">'+(active===0?dayOneDiagram(i):'')+'<div class="detailgrid"><div><b>Setup</b><p>'+x[3]+'</p></div><div><b>Movement</b><p>'+x[4]+'</p></div><div><b>Breathing</b><p>'+x[5]+'</p></div><div><b>Watch out</b><p>'+x[6]+'</p></div></div><div style="margin-top:12px;font-size:12px;color:var(--lime)">COACHING TIP · '+x[7]+'</div><div class="sets">'+sets+'</div></div></article>'}).join('');
+$('exerciseList').innerHTML=p.items.map((x,i)=>{let sets=[0,1,2].map(s=>{let v=setData(active,i,s);return '<div class="set"><label><input type="checkbox" data-i="'+i+'" data-s="'+s+'" '+(v.done?'checked':'')+'> SET '+(s+1)+'</label><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="kg" aria-label="Weight kg" data-w="'+i+'-'+s+'" value="'+esc(v.weight)+'"><small>weight (kg)</small><input type="number" inputmode="numeric" min="0" placeholder="reps" aria-label="Reps" data-r="'+i+'-'+s+'" value="'+esc(v.reps)+'"><small>reps</small></div>'}).join('');return '<article class="exercise"><div class="exhead"><div class="num">'+String(i+1).padStart(2,'0')+'</div><div class="exmain"><h3>'+x[0]+'</h3><small>'+x[2]+'</small></div><div class="target">'+x[1]+'</div></div><div class="details">'+exercisePhoto(active,i)+'<div class="detailgrid"><div><b>Setup</b><p>'+x[3]+'</p></div><div><b>Movement</b><p>'+x[4]+'</p></div><div><b>Breathing</b><p>'+x[5]+'</p></div><div><b>Watch out</b><p>'+x[6]+'</p></div></div><div style="margin-top:12px;font-size:12px;color:var(--lime)">COACHING TIP · '+x[7]+'</div><div class="sets">'+sets+'</div></div></article>'}).join('');
 document.querySelectorAll('[data-i]').forEach(el=>el.onchange=()=>{let v=setData(active,+el.dataset.i,+el.dataset.s);v.done=el.checked;save();render()});document.querySelectorAll('[data-w]').forEach(el=>el.onchange=()=>{let [i,s]=el.dataset.w.split('-').map(Number);setData(active,i,s).weight=el.value;save()});document.querySelectorAll('[data-r]').forEach(el=>el.onchange=()=>{let [i,s]=el.dataset.r.split('-').map(Number);setData(active,i,s).reps=el.value;save()});}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('resetDay').onclick=()=>{if(confirm('Reset all set checks and logs for this day?')){plan[active].items.forEach((x,i)=>[0,1,2].forEach(s=>delete saved[dayKey(active)+'-'+i+'-'+s]));save();render()}};$('clearAll').onclick=()=>{if(confirm('Clear all training progress and logged weights on this device?')){saved={};save();render()}};$('installBtn').onclick=()=>$('modal').classList.add('open');$('closeModal').onclick=()=>$('modal').classList.remove('open');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};
